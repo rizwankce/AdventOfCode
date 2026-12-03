@@ -2,7 +2,7 @@ import Testing
 
 @testable import AdventOfCode
 
-struct Day09Tests {
+struct Day10Tests {
   // Smoke test data provided in the challenge question
   let testData = """
     7,1
@@ -16,12 +16,12 @@ struct Day09Tests {
     """
 
   @Test func testPart1() async throws {
-    let challenge = Day09(data: testData)
+    let challenge = Day10(data: testData)
     #expect(String(describing: challenge.part1()) == "50")
   }
 
   @Test func testPart2() async throws {
-    let challenge = Day09(data: testData)
+    let challenge = Day10(data: testData)
     #expect(String(describing: challenge.part2()) == "24")
   }
 }
