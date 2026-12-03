@@ -46,6 +46,28 @@ struct Day24: AdventDay {
         return result
     }
 
+    func linesIntersect(_ line1: (Point3, Point3), _ line2: (Point3, Point3)) -> Point3? {
+        let xdiff = (line1.0.x - line1.1.x, line2.0.x - line2.1.x)
+        let ydiff = (line1.0.y - line1.1.y, line2.0.y - line2.1.y)
+        let zdiff = (line1.0.z - line1.1.z, line2.0.z - line2.1.z)
+
+        func det(_ a: (Decimal, Decimal), _ b: (Decimal, Decimal)) -> Decimal {
+            return (a.0 * b.1) - (a.1 * b.0)
+        }
+
+        let div = det(xdiff, ydiff)
+        if div == 0 {
+            return nil
+        }
+        let l1 = det((line1.0.x, line1.0.y), (line1.1.x, line1.1.y))
+        let l2 = det((line2.0.x, line2.0.y), (line2.1.x, line2.1.y))
+        let d = (l1, l2)
+        let x = det(d, xdiff) / div
+        let y = det(d, ydiff) / div
+        let z = det((line1.0.z, line1.1.z), (line2.0.z, line2.1.z)) / div
+        return Point3(x: x, y: y, z: z)
+    }
+
     func linesDecimalersect(_ line1: (Point3, Point3), _ line2: (Point3, Point3)) -> Point3? {
         let xdiff = (line1.0.x - line1.1.x, line2.0.x - line2.1.x)
         let ydiff = (line1.0.y - line1.1.y, line2.0.y - line2.1.y)
@@ -109,6 +131,38 @@ struct Day24: AdventDay {
     }
 
     func part2() -> Any {
-        return ""
+        var points = parse()
+        //points = Array(points[0 ... 2])
+        var found: Point3 = Point3(x: 0, y: 0, z: 0)
+        for i in 0..<points.count {
+            for j in i + 1..<points.count {
+                let left = points[i]
+                let right = points[j]
+                let leftTick = left.0.tick(left.1)
+                let rightTick = right.0.tick(right.1)
+                if let intersection = linesDecimalersect((left.0, leftTick), (right.0, rightTick)) {
+                    if points.indices.allSatisfy({ index in
+                        let left = points[index]
+                        let right = intersection
+                        let leftTick = left.0.tick(left.1)
+                        let rightTick = intersection
+                        return linesDecimalersect(
+                            (left.0, leftTick),
+                            (intersection, Point3(x: 0, y: 0, z: 0))
+                        ) != nil
+                    }) {
+                        let velocity = Point3(
+                            x: intersection.x - left.0.x,
+                            y: intersection.y - left.0.y,
+                            z: intersection.z - left.0.z
+                        )
+                        print(intersection, velocity)
+                        found = intersection
+                    }
+                }
+            }
+        }
+        print(found)
+        return found.x + found.y + found.z
     }
 }
